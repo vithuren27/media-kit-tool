@@ -91,3 +91,76 @@ export function fullDeal(overrides: FormData = {}): FormData {
     ...overrides,
   };
 }
+
+/** A six-month Ontario ambassador deal on top of the brand deal fixture. */
+export function ambassadorDeal(overrides: FormData = {}): FormData {
+  return fullDeal({
+    document_type: "ambassador",
+    campaign_start: "2026-03-01",
+    campaign_end: undefined,
+    deliverables: [
+      { platform: "instagram", format: "short_video", quantity: 2, live_days: 30 },
+      { platform: "instagram", format: "story", quantity: 4, live_days: 1 },
+    ],
+    ambassador_term_months: 6,
+    ambassador_retainer_monthly: 2500,
+    ambassador_payment_timing: "in_advance",
+    ambassador_rollover: true,
+    ambassador_renewal: "option",
+    ambassador_renewal_notice_days: 30,
+    ambassador_convenience_termination: "mutual",
+    ambassador_convenience_notice_days: 30,
+    ambassador_kpis: "Average engagement rate of 3%",
+    ambassador_bonus: "CAD 500 if tracked sales exceed 300 units in a quarter.",
+    ambassador_commission_pct: 10,
+    ambassador_tracking: "discount code ALEX10",
+    ambassador_reporting: "monthly",
+    ambassador_appearance_days: 1,
+    ambassador_appearance_day_rate: 1200,
+    ambassador_appearance_notice_days: 14,
+    base_fee: undefined,
+    payment_structure: undefined,
+    ...overrides,
+  });
+}
+
+/** A sponsored Ontario creator-to-creator collaboration with a revenue split. */
+export function collabDeal(overrides: FormData = {}): FormData {
+  return fullDeal({
+    document_type: "collab",
+    collab_project_description: "A joint recipe video filmed at the lead creator's studio",
+    collaborator_legal_name: "Jamie Chen",
+    collaborator_handles: "@jamiebakes (TikTok)",
+    collaborator_address: "5 Bay St, Toronto, ON",
+    collaborator_country: "CA",
+    collaborator_region: "ON",
+    collaborator_email: "jamie@example.com",
+    collaborator_is_minor: false,
+    collab_sponsored: true,
+    collab_sponsor_name: "Maple Oat Foods Inc.",
+    collab_money_model: "split",
+    collab_split_scope: "sponsorship_only",
+    collab_split_lead_pct: 60,
+    collab_expense_split: "equal",
+    collab_ownership: "each_owns",
+    collab_portfolio_use: true,
+    collab_approval_days: 2,
+    collab_credit: "tag each other's handle and use the Collab feature",
+    collab_takedown: true,
+    deliverables: [
+      { platform: "instagram", format: "short_video", quantity: 1, due_date: "2026-03-20", live_days: 30, posted_by: "both" },
+      { platform: "tiktok", format: "short_video", quantity: 1, due_date: "2026-03-22", live_days: 30, posted_by: "collaborator" },
+    ],
+    ...overrides,
+  });
+}
+
+/** Invoice answers for the brand deal fixture. */
+export const INVOICE = {
+  invoice_number: "2026-007",
+  invoice_date: "2026-03-25",
+  invoice_for: "full",
+  invoice_tax_mode: "canada",
+  sales_tax_registered: true,
+  sales_tax_number: "123456789RT0001",
+};

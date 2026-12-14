@@ -53,6 +53,8 @@ export interface Field {
 export interface Section {
   id: string;
   title: string;
+  /** Which output the section belongs to. Default "contract". */
+  scope?: "contract" | "invoice";
   description?: string;
   show_if?: Condition;
   fields: Field[];
@@ -62,6 +64,7 @@ export type Severity = "error" | "warning" | "info";
 
 export interface Rule {
   id: string;
+  scope?: "contract" | "invoice";
   severity: Severity;
   fields: string[];
   when: Condition;
@@ -102,6 +105,8 @@ export interface Schema {
   rules: Rule[];
   pricing_rules: PricingRules;
   documents: DocumentDef[];
+  /** The invoice is a separate output with its own template. */
+  invoice: { title: string; template: string };
 }
 
 export interface Issue {

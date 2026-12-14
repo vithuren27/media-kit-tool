@@ -3,32 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Creator Contract Builder</title>
+    <title>{{operator.trade_name}}</title>
   </head>
   <body>
     <header class="topbar">
       <div>
-        <h1>Creator Contract Builder</h1>
-        <p class="sub">Brand deal contracts and a private rate card. Everything stays in this browser: no account, no upload, no server.</p>
+        <h1>{{operator.trade_name}}</h1>
+        <p class="sub">Brand deal, ambassador and collaboration contracts, invoices and a private rate card. Your answers stay in this browser: no account, no upload.</p>
       </div>
-      <nav class="tabs" role="tablist">
-        <button role="tab" data-tab="builder" aria-selected="true">Contract builder</button>
-        <button role="tab" data-tab="ratecard" aria-selected="false">Private rate card</button>
-      </nav>
+      <div class="topbar-right">
+        <div id="licence-slot"></div>
+        <nav class="tabs" role="tablist">
+          <button role="tab" data-tab="builder" aria-selected="true">Contract builder</button>
+          <button role="tab" data-tab="ratecard" aria-selected="false">Private rate card</button>
+        </nav>
+      </div>
     </header>
     <div class="disclaimer" role="note">
-      <strong>Drafting tool, not legal advice.</strong> Templates are v0.1 and have not been reviewed by a lawyer. Have a lawyer in the governing jurisdiction review any contract before you sign it.
+      <strong>Drafting tool, not legal advice.</strong> These templates have not been reviewed by a lawyer. Have a lawyer in the governing jurisdiction review any contract before you sign it.
     </div>
+    <div id="banner" class="banner" role="status" hidden></div>
 
     <main id="builder" class="tabpanel">
       <form id="form" class="form" novalidate autocomplete="off"></form>
       <aside class="side">
         <div class="actions">
           <button type="button" id="download" class="primary">Download PDF</button>
+          <button type="button" id="download-invoice" hidden>Download invoice</button>
           <button type="button" id="save">Save answers</button>
           <label class="filebtn">Load answers<input type="file" id="load" accept="application/json" /></label>
           <button type="button" id="clear" class="danger">Clear all</button>
         </div>
+        <p id="licence-hint" class="help" hidden></p>
         <section class="panel" id="status"></section>
         <section class="panel" id="quote"></section>
         <section class="panel" id="notes"></section>
@@ -40,6 +46,15 @@
     </main>
 
     <main id="ratecard" class="tabpanel" hidden></main>
+
+    <footer class="site-footer">
+      <nav>
+        <a href="./terms.html">Terms of Use</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <span>Contact: <a id="footer-contact" href="#">email</a></span>
+      </nav>
+      <p id="footer-operator"></p>
+    </footer>
 
     <script type="module" src="./src/main.ts"></script>
   </body>

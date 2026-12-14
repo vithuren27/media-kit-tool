@@ -1,0 +1,10 @@
+# Security headers for Cloudflare Pages (static files only; the licence
+# function in functions/api/license.ts sets its own headers).
+# The HTML pages also carry the same Content-Security-Policy in a meta tag;
+# frame-ancestors only works as a header, so it is set here.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin

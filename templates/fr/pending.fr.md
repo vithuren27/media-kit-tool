@@ -8,7 +8,7 @@
 
 **VERSION FRANÇAISE — PROJET NON DESTINÉ À LA SIGNATURE**
 
-Entre {{brand_legal_name}} (la « **Marque** ») et {{#if is_loan_out}}{{loanout_company_name}}, qui fournit les services de {{creator_legal_name}}{{else}}{{creator_legal_name}}{{/if}} (le « **Créateur** »), en date du {{agreement_date}}.
+Entre {{#if is_collab}}{{collaborator_legal_name}} (le « **Collaborateur** »){{else}}{{brand_legal_name}} (la « **Marque** »){{/if}} et {{#if is_loan_out}}{{loanout_company_name}}, qui fournit les services de {{creator_legal_name}}{{else}}{{creator_legal_name}}{{/if}} (le « **Créateur** »), en date du {{agreement_date}}.
 
 [Texte français à rédiger et à valider par un conseiller juridique du Québec. La version française doit être remise en premier lorsque le contrat est un contrat d'adhésion. Les parties peuvent ensuite choisir expressément d'être liées par la version anglaise.]
 

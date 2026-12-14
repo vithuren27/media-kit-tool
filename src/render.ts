@@ -1,5 +1,5 @@
 import type { Field, FormData, Schema } from "./schema";
-import { evaluate, isEmpty, prepare } from "./logic";
+import { evaluate, isEmpty, isIsoDate, prepare } from "./logic";
 import { COUNTRY_NAMES, findRegion } from "./jurisdictions";
 
 /**
@@ -10,6 +10,7 @@ import { COUNTRY_NAMES, findRegion } from "./jurisdictions";
  *       name is a named condition from form-schema.json, a field id (truthy test),
  *       `field=value`, or any of these prefixed with `!` to negate.
  *   {{> partial}}                     generated block (deliverables_table, signatures, ...)
+ *   {{> clauses/name}}                shared clause file templates/clauses/name.md (may nest)
  *   # Title / ## Clause / ### Sub     ## headings are numbered automatically in output order
  */
 
@@ -38,6 +39,11 @@ export function formatMoney(n: number, currency: string): string {
   return `${currency} ${s}`;
 }
 
+/** Forced line break inside a paragraph or table cell (multi-line answers such as addresses). */
+export const HARD_BREAK = "\uE002";
+
+const MONEY_DERIVED = new Set(["_total_fee", "_deposit_amount", "_balance_amount", "_retainer_total"]);
+
 function blank(label: string): string {
   return `[____ ${label} ____]`;
 }
@@ -51,8 +57,8 @@ export function formatValue(ctx: RenderContext, id: string): string {
   const v = data[id];
   const f = fieldIndex.get(id);
   if (isEmpty(v)) return blank(f?.label ?? id);
-  if (f?.type === "date" && typeof v === "string") return formatDate(v);
-  if ((f?.type === "money" || id.endsWith("_amount") || id === "_total_fee") && typeof v !== "object") {
+  if ((f?.type === "date" || (id.startsWith("_") && isIsoDate(v))) && typeof v === "string") return formatDate(v);
+  if ((f?.type === "money" || MONEY_DERIVED.has(id)) && typeof v !== "object") {
     return formatMoney(Number(v), String(data.currency ?? ""));
   }
   if (typeof v === "boolean") return v ? "Yes" : "No";
@@ -64,7 +70,18 @@ export function formatValue(ctx: RenderContext, id: string): string {
   if (Array.isArray(v)) return joinList((v as string[]).map((x) => optionLabel(f, String(x)).replace(/\s*\(.*\)$/, "")));
   // Option labels can carry explanations in brackets ("W-9 (US person)"); contracts print the short form.
   if (f?.type === "select") return optionLabel(f, String(v)).replace(/\s*\(.*\)$/, "");
+  if (f?.type === "textarea") return multiline(String(v));
   return String(v);
+}
+
+/**
+ * Multi-line answers: bullet-style lines ("- x") stay as Markdown list lines; other
+ * lines are joined with a hard break so an address keeps its shape in one paragraph.
+ */
+function multiline(v: string): string {
+  const lines = v.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.some((l) => /^[-*] /.test(l))) return `\n${lines.join("\n")}\n`;
+  return lines.join(HARD_BREAK);
 }
 
 /** Lower-case the first letter for use mid-sentence, leaving acronyms ("TV", "UGC") alone. */
@@ -114,20 +131,46 @@ function splitElse(body: string): [string, string?] {
 }
 
 export type Partial = (ctx: RenderContext) => string;
+export type FileResolver = (name: string) => string;
 
-export function render(ctx: RenderContext, tpl: string, partials: Record<string, Partial>): string {
-  let out = resolveIfs(ctx, tpl);
-  out = out.replace(/\{\{>\s*([\w-]+)\s*\}\}/g, (_, name: string) => {
-    const p = partials[name];
-    if (!p) throw new Error(`Unknown partial: ${name}`);
-    return resolveIfs(ctx, p(ctx));
+/*
+ * User text that a code partial embeds (deliverable notes, names) must never be read
+ * as template syntax. Partials wrap such text in protect(); braces become private-use
+ * characters until render() finishes, then are restored.
+ */
+const LB = "\uE000";
+const RB = "\uE001";
+export function protect(s: string): string {
+  return s.replace(/\{/g, LB).replace(/\}/g, RB);
+}
+function unprotect(s: string): string {
+  return s.replace(/\uE000/g, "{").replace(/\uE001/g, "}");
+}
+
+function expandPartials(ctx: RenderContext, tpl: string, partials: Record<string, Partial>, resolveFile: FileResolver | undefined, depth: number): string {
+  if (depth > 8) throw new Error("Partials nested too deeply (circular include?)");
+  return tpl.replace(/\{\{>\s*([\w/-]+)\s*\}\}/g, (_, name: string) => {
+    let body: string;
+    if (partials[name]) body = partials[name](ctx);
+    else if (name.includes("/") && resolveFile) body = stripComments(resolveFile(name));
+    else throw new Error(`Unknown partial: ${name}`);
+    return expandPartials(ctx, body, partials, resolveFile, depth + 1);
   });
+}
+
+function stripComments(s: string): string {
+  return s.replace(/<!--[\s\S]*?-->/g, "");
+}
+
+export function render(ctx: RenderContext, tpl: string, partials: Record<string, Partial>, resolveFile?: FileResolver): string {
+  // Comments go first, so a "<!--" typed into a field can never hide template text.
+  let out = expandPartials(ctx, stripComments(tpl), partials, resolveFile, 0);
+  out = resolveIfs(ctx, out);
   out = out.replace(/\{\{\s*(\w+)(\|lower)?\s*\}\}/g, (_, id: string, lower?: string) => {
     const v = formatValue(ctx, id);
     return lower && !v.startsWith("[____") ? lowerFirst(v) : v;
   });
-  out = out.replace(/<!--[\s\S]*?-->/g, "");
-  return numberClauses(tidy(out));
+  return unprotect(numberClauses(tidy(out)));
 }
 
 /** Collapse blank lines left behind by removed conditional blocks. */

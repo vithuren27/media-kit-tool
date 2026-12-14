@@ -7,7 +7,7 @@
 
 **Creator:** {{creator_legal_name}} ({{creator_handles}})
 
-**Dates:** {{campaign_start}} to {{campaign_end}}
+**Dates:** {{#if is_ambassador}}{{campaign_start}} to {{_term_end}} (monthly){{else}}{{campaign_start}} to {{campaign_end}}{{/if}}
 
 **Products:** {{products_featured}}
 

@@ -1,0 +1,32 @@
+{
+  "site_url": "",
+  "operator": {
+    "legal_name": "",
+    "trade_name": "Creator Contract Builder",
+    "address": "",
+    "email": "",
+    "phone": "",
+    "privacy_officer": "",
+    "governing_province": "Ontario"
+  },
+  "hosting": {
+    "provider": "Cloudflare, Inc. (Cloudflare Pages)",
+    "email_provider": ""
+  },
+  "checkout": {
+    "provider_name": "Stripe",
+    "currency": "USD",
+    "products": {
+      "single": { "label": "Single contract", "price": 19, "url": "" },
+      "five_pack": { "label": "Five-pack", "price": 49, "url": "" }
+    },
+    "license_public_key": null,
+    "revoked_license_ids": []
+  },
+  "legal": {
+    "terms_effective_date": "",
+    "privacy_effective_date": "",
+    "refund_days": 14,
+    "reviewed_by_lawyer": false
+  }
+}

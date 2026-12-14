@@ -1,6 +1,6 @@
 {
   "name": "ai-media-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Jurisdiction-aware brand deal contract builder and private rate card. Renders PDFs in the browser; creator data stays on device.",
@@ -9,15 +9,22 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "keys": "node scripts/license-keys.ts",
+    "issue-license": "node scripts/issue-license.ts",
+    "license-id": "node scripts/license-id.ts"
   },
   "dependencies": {
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "jsdom": "^31.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

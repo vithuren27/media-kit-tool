@@ -181,3 +181,32 @@ export function applicableNotes(
   }
   return out;
 }
+
+/**
+ * Canadian sales tax by province, used only by the bonus invoice. Verify every rate
+ * with CRA / Revenu Québec before relying on it. Nova Scotia's HST fell from 15% to
+ * 14% on April 1, 2025. The place of supply for services is generally the
+ * recipient's province, so the invoice uses the brand's province, not the creator's.
+ */
+export interface SalesTaxRate {
+  label: "GST" | "HST";
+  rate: number;
+  /** Quebec sales tax, charged in addition to GST when the place of supply is Quebec. */
+  qst?: number;
+}
+
+export const CA_SALES_TAX: Record<string, SalesTaxRate> = {
+  AB: { label: "GST", rate: 5 },
+  BC: { label: "GST", rate: 5 },
+  MB: { label: "GST", rate: 5 },
+  NB: { label: "HST", rate: 15 },
+  NL: { label: "HST", rate: 15 },
+  NS: { label: "HST", rate: 14 },
+  NT: { label: "GST", rate: 5 },
+  NU: { label: "GST", rate: 5 },
+  ON: { label: "HST", rate: 13 },
+  PE: { label: "HST", rate: 15 },
+  QC: { label: "GST", rate: 5, qst: 9.975 },
+  SK: { label: "GST", rate: 5 },
+  YT: { label: "GST", rate: 5 },
+};

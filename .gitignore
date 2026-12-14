@@ -2,3 +2,9 @@ node_modules/
 dist/
 *.local
 .DS_Store
+# Licence signing keys and local secrets: never commit these.
+*.private.json
+license-private-key*
+licence-private-key*
+.dev.vars
+.wrangler/

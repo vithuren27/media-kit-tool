@@ -1,7 +1,7 @@
 <!-- Paid Usage and Whitelisting Addendum, v0.1. Drafting template, not legal advice. -->
 # Addendum: Paid Usage and Whitelisting
 
-This Addendum forms part of the Brand Deal Agreement dated {{agreement_date}} between {{brand_legal_name}} (the "**Brand**") and {{#if is_loan_out}}{{loanout_company_name}}, furnishing the services of {{creator_legal_name}}{{else}}{{creator_legal_name}}{{/if}} (the "**Creator**") for the campaign "{{campaign_name}}". Words defined in the Agreement have the same meaning here.
+This Addendum forms part of the {{_agreement_name}} dated {{agreement_date}} between {{brand_legal_name}} (the "**Brand**") and {{#if is_loan_out}}{{loanout_company_name}}, furnishing the services of {{creator_legal_name}}{{else}}{{creator_legal_name}}{{/if}} (the "**Creator**") for the campaign "{{campaign_name}}". Words defined in the Agreement have the same meaning here.
 
 ## Paid Amplification
 

@@ -1,0 +1,28 @@
+:root {
+  --ink: #1b1d22;
+  --muted: #646a76;
+  --line: #d9dce2;
+  --accent: #3b5bdb;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: #f6f7f9;
+}
+body { margin: 0; }
+a { color: var(--accent); }
+.legal-top, .legal-foot { max-width: 46rem; margin: 0 auto; padding: 1rem 1.25rem; font-size: 0.9rem; }
+.legal-foot { display: flex; gap: 1.25rem; color: var(--muted); }
+.legal-doc { max-width: 46rem; margin: 0 auto; padding: 1.5rem 2rem 2rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; line-height: 1.6; }
+.legal-doc h1 { margin: 0.25rem 0 0.5rem; font-size: 1.7rem; }
+.legal-doc h2 { margin: 1.75rem 0 0.4rem; font-size: 1.1rem; }
+.legal-doc ul { padding-left: 1.25rem; }
+.legal-doc li { margin: 0.3rem 0; }
+.legal-doc table { border-collapse: collapse; width: 100%; font-size: 0.9rem; margin: 0.75rem 0; }
+.legal-doc th, .legal-doc td { border: 1px solid var(--line); padding: 0.4rem 0.5rem; text-align: left; vertical-align: top; }
+.legal-doc th { background: #f6f7f9; }
+.legal-doc mark.blank { background: #fff3bf; padding: 0 0.25rem; border-radius: 3px; font-size: 0.85em; }
+.review-banner { background: #fff8e6; border: 1px solid #f0dca8; border-radius: 6px; padding: 0.6rem 0.8rem; font-size: 0.9rem; }
+@media print {
+  body { background: #fff; }
+  .legal-top, .legal-foot, .review-banner { display: none; }
+  .legal-doc { border: 0; padding: 0; max-width: none; }
+}

@@ -1,0 +1,4 @@
+<!-- Shared clause: morals clause. Used by the brand deal and ambassador agreements. Drafting template, not legal advice. -->
+## Morals Clause
+
+{{#if morals_clause=mutual}}Either party may end this Agreement by written notice if the other publicly does or says something that brings it into serious public disrepute, or is charged with a serious offence, in a way that would reasonably harm the ending party's reputation. Fees for work already done remain payable, except where the Creator's conduct is the reason for ending.{{/if}}{{#if morals_clause=brand_only}}The Brand may end this Agreement by written notice if the Creator publicly does or says something that brings the Creator into serious public disrepute, or is charged with a serious offence, in a way that would reasonably harm the Brand's reputation. The Brand will pay for Deliverables already published.{{/if}}{{#if morals_clause=none}}There is no morals clause.{{/if}}

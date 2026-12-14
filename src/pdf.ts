@@ -6,8 +6,8 @@ export { parseBlocks };
 
 /**
  * Renders the assembled documents to a PDF entirely in the browser.
- * Supports the small Markdown subset the templates use: #, ##, ### headings,
- * paragraphs, **bold**, pipe tables and ---pagebreak---.
+ * Supports the small Markdown subset in src/blocks.ts: headings, paragraphs,
+ * **bold**, bullet lists, pipe tables (with right-aligned columns) and page breaks.
  */
 
 const PAGE_W = 612; // US Letter; Canada uses Letter for most business documents
@@ -48,6 +48,13 @@ interface Fonts { regular: PDFFont; bold: PDFFont }
 interface Word { text: string; bold: boolean; width: number; space: number }
 
 function layoutLines(text: string, fonts: Fonts, size: number, width: number, forceBold = false): Word[][] {
+  // Hard breaks (multi-line answers) start a new line; bold markers are balanced per segment.
+  const segments = text.split("\uE002");
+  if (segments.length > 1) return segments.flatMap((seg) => layoutSegment(seg, fonts, size, width, forceBold));
+  return layoutSegment(text, fonts, size, width, forceBold);
+}
+
+function layoutSegment(text: string, fonts: Fonts, size: number, width: number, forceBold = false): Word[][] {
   const words: Word[] = [];
   for (const r of runs(sanitize(text))) {
     const font = r.bold || forceBold ? fonts.bold : fonts.regular;
@@ -109,12 +116,16 @@ class Writer {
     if (this.y - h < MARGIN + 20) this.newPage();
   }
 
-  drawLines(lines: Word[][], x: number, size: number, maxY?: number) {
+  drawLines(lines: Word[][], x: number, size: number, maxY?: number, alignRightWidth?: number) {
     const lh = size * LEADING;
     for (const line of lines) {
       if (maxY === undefined) this.ensure(lh);
       // Draw consecutive same-font words as one string so the viewer handles spacing.
       let cx = x;
+      if (alignRightWidth !== undefined) {
+        const w = line.reduce((n, wd, i) => n + wd.width + (i < line.length - 1 ? wd.space : 0), 0);
+        cx = x + Math.max(0, alignRightWidth - w);
+      }
       for (let i = 0; i < line.length; ) {
         const bold = line[i].bold;
         const font = bold ? this.fonts.bold : this.fonts.regular;
@@ -143,7 +154,19 @@ class Writer {
     this.y -= opts.after ?? 0;
   }
 
-  table(rows: string[][]) {
+  list(items: string[]) {
+    const indent = 16;
+    for (const item of items) {
+      const lines = layoutLines(item, this.fonts, BODY, CONTENT_W - indent);
+      this.ensure(BODY * LEADING);
+      this.page.drawText("•", { x: MARGIN + 4, y: this.y - BODY, size: BODY, font: this.fonts.regular, color: rgb(0.1, 0.1, 0.12) });
+      this.drawLines(lines, MARGIN + indent, BODY);
+      this.y -= 2;
+    }
+    this.y -= 4;
+  }
+
+  table(rows: string[][], align: ("left" | "right")[] = []) {
     if (!rows.length) return;
     const cols = Math.max(...rows.map((r) => r.length));
     const size = 8.5;
@@ -165,7 +188,7 @@ class Writer {
       cells.forEach((lines, c) => {
         this.page.drawRectangle({ x, y: top - h, width: widths[c], height: h, borderColor: rgb(0.7, 0.72, 0.76), borderWidth: 0.5 });
         this.y = top - pad;
-        this.drawLines(lines, x + pad, size, top - h);
+        this.drawLines(lines, x + pad, size, top - h, align[c] === "right" ? widths[c] - pad * 2 : undefined);
         x += widths[c];
       });
       this.y = top - h;
@@ -174,7 +197,18 @@ class Writer {
   }
 }
 
-export async function renderPdf(assembly: Assembly, meta: { title: string; version: string }): Promise<Uint8Array> {
+export interface PdfMeta {
+  title: string;
+  version: string;
+  /** Overrides the default DRAFT watermark (e.g. "SAMPLE - UNLICENSED"). */
+  watermark?: string;
+  /** Footer middle text. Defaults to the drafting-template notice. */
+  footerNote?: string;
+  /** Print an initials line on each page (contracts yes, invoices no). */
+  initials?: boolean;
+}
+
+export async function renderPdf(assembly: Pick<Assembly, "docs" | "draftReasons">, meta: PdfMeta): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(sanitize(meta.title));
   pdf.setCreator("ai-media-kit contract builder");
@@ -191,22 +225,28 @@ export async function renderPdf(assembly: Assembly, meta: { title: string; versi
         case "h2": w.text(b.text, 11.5, { bold: true, before: 8, after: 3 }); break;
         case "h3": w.text(b.text, 10.5, { bold: true, before: 5, after: 2 }); break;
         case "p": w.text(b.text, BODY, { after: 6 }); break;
-        case "table": w.table(b.rows); break;
+        case "list": w.list(b.items); break;
+        case "table": w.table(b.rows, b.align); break;
         case "pagebreak": w.newPage(); break;
       }
     }
   }
 
-  const draft = assembly.draftReasons.length > 0;
+  const watermark = meta.watermark ?? (assembly.draftReasons.length > 0 ? "DRAFT - NOT FOR SIGNATURE" : undefined);
+  const note = meta.footerNote ?? `Drafting template ${meta.version}, not legal advice`;
   const total = w.pages.length;
   w.pages.forEach(({ page, docTitle }, i) => {
-    const footer = sanitize(`${docTitle}  |  Drafting template ${meta.version}, not legal advice  |  Page ${i + 1} of ${total}`);
+    const footer = sanitize([docTitle, note, `Page ${i + 1} of ${total}`].filter(Boolean).join("  |  "));
     const fw = fonts.regular.widthOfTextAtSize(footer, 7.5);
     page.drawText(footer, { x: (PAGE_W - fw) / 2, y: MARGIN / 2, size: 7.5, font: fonts.regular, color: rgb(0.45, 0.45, 0.5) });
-    page.drawText("Initials: ______  ______", { x: PAGE_W - MARGIN - 100, y: MARGIN / 2 - 11, size: 7, font: fonts.regular, color: rgb(0.55, 0.55, 0.6) });
-    if (draft) {
-      page.drawText("DRAFT - NOT FOR SIGNATURE", {
-        x: 120, y: 230, size: 40, font: fonts.bold, color: rgb(0.85, 0.2, 0.2), opacity: 0.12, rotate: degrees(40),
+    if (meta.initials !== false) {
+      page.drawText("Initials: ______  ______", { x: PAGE_W - MARGIN - 100, y: MARGIN / 2 - 11, size: 7, font: fonts.regular, color: rgb(0.55, 0.55, 0.6) });
+    }
+    if (watermark) {
+      const text = sanitize(watermark);
+      const size = Math.min(40, 900 / Math.max(10, text.length));
+      page.drawText(text, {
+        x: 110, y: 220, size, font: fonts.bold, color: rgb(0.85, 0.2, 0.2), opacity: 0.12, rotate: degrees(40),
       });
     }
   });

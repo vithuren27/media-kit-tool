@@ -41,7 +41,10 @@ export interface QuoteLine {
 export interface Quote {
   currency: string;
   lines: QuoteLine[];
+  /** Brand deal: content fee. Ambassador: content value over the whole term. */
   base_fee: number;
+  /** Ambassador only: suggested monthly retainer. */
+  retainer_monthly?: number;
   usage_fee: number;
   exclusivity_fee: number;
   total: number;
@@ -111,7 +114,11 @@ export function quote(schema: Schema, card: RateCard, data: FormData, opts: { ru
     lines.push({ label: `Rush (${card.rush_pct}%)`, amount: round2(amt) });
     content += amt;
   }
-  const base = round2(content);
+  // Ambassador: the rate card prices one month; add-ons are priced on the whole term.
+  const months = data.document_type === "ambassador" ? Math.max(1, Math.floor(money(data.ambassador_term_months))) : 1;
+  const monthly = round2(content);
+  if (months > 1) lines.push({ label: `× ${months} months`, amount: round2(monthly * (months - 1)), detail: `${monthly.toFixed(2)} per month` });
+  const base = round2(content * months);
 
   // Usage add-ons. Perpetual is a flat premium; other paid add-ons scale with licence length.
   const durationKey = String(data.usage_duration ?? "");
@@ -142,6 +149,7 @@ export function quote(schema: Schema, card: RateCard, data: FormData, opts: { ru
     currency: card.currency,
     lines,
     base_fee: base,
+    retainer_monthly: data.document_type === "ambassador" ? monthly : undefined,
     usage_fee: round2(usage),
     exclusivity_fee: round2(excl),
     total: round2(base + usage + excl),

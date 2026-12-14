@@ -1,7 +1,7 @@
 import type { FormData, Issue, Schema } from "./schema";
 import { evaluate, hasBlockingErrors, validate } from "./logic";
 import { applicableNotes, findRegion, type JurisdictionNote } from "./jurisdictions";
-import { blanks, buildContext, render } from "./render";
+import { blanks, buildContext, render, type RenderContext } from "./render";
 import { PARTIALS } from "./partials";
 import schemaJson from "../templates/form-schema.json";
 
@@ -15,8 +15,13 @@ export function template(path: string): string {
   return t;
 }
 
+/** Shared clause files (templates/clauses/*.md) are included with {{> clauses/name}}. */
+const resolveFile = (name: string) => template(`${name}.md`);
+
 const FR_TITLES: Record<string, string> = {
   brand_deal_agreement: "Entente de partenariat avec une marque",
+  ambassador_agreement: "Entente d'ambassadeur",
+  collab_agreement: "Entente de collaboration entre créateurs",
   gifting_release: "Entente relative aux produits offerts et au contenu",
   nda: "Entente de confidentialité",
   campaign_brief: "Annexe 1 : Brief de campagne",
@@ -63,14 +68,14 @@ export function assemble(raw: FormData, schema: Schema = SCHEMA): Assembly {
     id: d.id,
     title: d.title,
     lang: "en",
-    markdown: render(ctx, template(d.template), PARTIALS),
+    markdown: render(ctx, template(d.template), PARTIALS, resolveFile),
     pendingTranslation: false,
   }));
 
   const french: RenderedDoc[] = selected.map((d) => {
     const { tpl, pending } = frenchTemplate(d.id);
     const frCtx = { ...ctx, data: { ...ctx.data, _doc_title_fr: FR_TITLES[d.id] ?? d.title } };
-    return { id: d.id, title: FR_TITLES[d.id] ?? d.title, lang: "fr", markdown: render(frCtx, tpl, PARTIALS), pendingTranslation: pending };
+    return { id: d.id, title: FR_TITLES[d.id] ?? d.title, lang: "fr", markdown: render(frCtx, tpl, PARTIALS, resolveFile), pendingTranslation: pending };
   });
 
   // French first whenever French is requested (required for Quebec adhesion contracts).
@@ -85,7 +90,41 @@ export function assemble(raw: FormData, schema: Schema = SCHEMA): Assembly {
   const creatorRegion = findRegion(ctx.data.creator_country as string, ctx.data.creator_region as string);
   const brandRegion = findRegion(ctx.data.brand_country as string, ctx.data.brand_region as string);
   const govRegion = findRegion(ctx.data.governing_country as string, ctx.data.governing_region as string);
-  const notes = applicableNotes([creatorRegion, brandRegion, govRegion], ctx.data.creator_is_minor === true);
+  const collaboratorRegion = findRegion(ctx.data.collaborator_country as string, ctx.data.collaborator_region as string);
+  const notes = applicableNotes(
+    [creatorRegion, brandRegion, govRegion, collaboratorRegion],
+    ctx.data.creator_is_minor === true || ctx.data.collaborator_is_minor === true,
+  );
 
   return { docs, issues, blanks: allBlanks, notes, draftReasons };
+}
+
+export interface InvoiceAssembly {
+  docs: RenderedDoc[];
+  issues: Issue[];
+  blanks: string[];
+  draftReasons: string[];
+  /** False when the deal type has no invoice (gifting, NDA, collaboration). */
+  available: boolean;
+}
+
+const AGREEMENT_TITLE: Record<string, string> = {
+  brand_deal: "Brand Deal Agreement",
+  ambassador: "Ambassador Agreement",
+};
+
+/** The bonus invoice: a separate PDF built from the same answers. */
+export function assembleInvoice(raw: FormData, schema: Schema = SCHEMA): InvoiceAssembly {
+  const base = buildContext(schema, raw);
+  const available = evaluate({ ref: "is_paid_deal" }, base.data, schema);
+  const ctx: RenderContext = { ...base, data: { ...base.data, _doc_title: AGREEMENT_TITLE[String(base.data.document_type)] ?? "Agreement" } };
+  const issues = validate(schema, raw, "invoice");
+  const markdown = render(ctx, template(schema.invoice.template), PARTIALS, resolveFile);
+  const number = typeof ctx.data.invoice_number === "string" ? ` ${ctx.data.invoice_number}` : "";
+  const docs: RenderedDoc[] = [{ id: "invoice", title: `${schema.invoice.title}${number}`, lang: "en", markdown, pendingTranslation: false }];
+  const allBlanks = blanks(markdown);
+  const draftReasons: string[] = [];
+  if (hasBlockingErrors(issues)) draftReasons.push("The invoice section has errors.");
+  if (allBlanks.length) draftReasons.push(`${allBlanks.length} field(s) used by the invoice are still blank.`);
+  return { docs, issues, blanks: allBlanks, draftReasons, available };
 }

@@ -1,7 +1,7 @@
 <!-- Exclusivity Addendum, v0.1. Drafting template, not legal advice. -->
 # Addendum: Exclusivity
 
-This Addendum forms part of the Brand Deal Agreement dated {{agreement_date}} between {{brand_legal_name}} (the "**Brand**") and {{#if is_loan_out}}{{loanout_company_name}}, furnishing the services of {{creator_legal_name}}{{else}}{{creator_legal_name}}{{/if}} (the "**Creator**"). Words defined in the Agreement have the same meaning here.
+This Addendum forms part of the {{_agreement_name}} dated {{agreement_date}} between {{brand_legal_name}} (the "**Brand**") and {{#if is_loan_out}}{{loanout_company_name}}, furnishing the services of {{creator_legal_name}}{{else}}{{creator_legal_name}}{{/if}} (the "**Creator**"). Words defined in the Agreement have the same meaning here.
 
 ## Restricted Category
 
@@ -9,7 +9,7 @@ The restricted category is: {{exclusivity_category}}.{{#if exclusivity_competito
 
 ## Exclusivity Period
 
-The exclusivity period starts {{exclusivity_pre_days}} days before the first Deliverable goes live and ends {{exclusivity_post_days}} days after the last Deliverable goes live (the "**Exclusivity Period**").
+{{#if is_ambassador}}The exclusivity period starts on {{campaign_start}} and ends {{exclusivity_post_days}} days after the Term ends (the "**Exclusivity Period**"). If the Term is renewed or ends early, the Exclusivity Period moves with it.{{else}}The exclusivity period starts {{exclusivity_pre_days}} days before the first Deliverable goes live and ends {{exclusivity_post_days}} days after the last Deliverable goes live (the "**Exclusivity Period**").{{/if}}
 
 ## Restriction
 
@@ -25,7 +25,7 @@ During the Exclusivity Period, the Creator will not create or publish paid or gi
 
 ## Fee
 
-The Brand will pay an exclusivity fee of {{exclusivity_fee}}, included in the Total Fee. If the Brand cancels the Campaign, the exclusivity ends on the date of cancellation unless the Brand pays the exclusivity fee in full.
+The Brand will pay an exclusivity fee of {{exclusivity_fee}}, included in the Total Fee. If the Brand cancels the Campaign or ends the Agreement early without cause, the exclusivity ends on that date unless the Brand pays the exclusivity fee in full.
 
 ## Remedy
 

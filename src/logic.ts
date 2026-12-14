@@ -65,6 +65,16 @@ export function withDefaults(schema: Schema, data: FormData): FormData {
   for (const s of schema.sections) {
     for (const f of s.fields) {
       if (out[f.id] === undefined && f.default !== undefined) out[f.id] = f.default as Value;
+      // Repeater rows saved by an older version may lack newer item fields.
+      const subDefaults = (f.item_fields ?? []).filter((sub) => sub.default !== undefined);
+      if (subDefaults.length && Array.isArray(out[f.id])) {
+        out[f.id] = (out[f.id] as Record<string, unknown>[]).map((row) => {
+          if (!row || typeof row !== "object") return row;
+          const filled = { ...row };
+          for (const sub of subDefaults) if (filled[sub.id] === undefined) filled[sub.id] = sub.default;
+          return filled;
+        }) as Value;
+      }
     }
   }
   return out;
@@ -74,12 +84,53 @@ export function money(v: unknown): number {
   return num(v) ?? 0;
 }
 
+export function isIsoDate(v: unknown): v is string {
+  return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+}
+
+/** Calendar arithmetic in UTC, so a user's time zone can never shift a date. */
+export function addDays(iso: string, n: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+function daysInMonth(y: number, m0: number): number {
+  return new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate();
+}
+
+/** Last day of a term of `months` months starting on `start` (Mar 1 + 6 -> Aug 31; Jan 31 + 1 -> Feb 28). */
+export function termEnd(start: string, months: number): string {
+  const [y, m, d] = start.split("-").map(Number);
+  const ty = y + Math.floor((m - 1 + months) / 12);
+  const tm = (m - 1 + months) % 12;
+  const last = daysInMonth(ty, tm);
+  if (d > last) return `${ty}-${String(tm + 1).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
+  return addDays(`${ty}-${String(tm + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`, -1);
+}
+
+const AGREEMENT_NAMES: Record<string, string> = {
+  brand_deal: "Brand Deal Agreement",
+  ambassador: "Ambassador Agreement",
+  collab: "Creator Collaboration Agreement",
+  gifting_release: "Gifting and Content Release",
+  nda: "Confidentiality Agreement",
+};
+
 /** Values computed from the form, prefixed with "_" so templates and rules can use them. */
 export function derive(data: FormData): FormData {
-  const base = money(data.base_fee);
+  const docType = data.document_type;
   const usage = money(data.usage_fee);
   const excl = data.exclusivity === true ? money(data.exclusivity_fee) : 0;
-  const total = base + usage + excl;
+  const months = Math.max(0, Math.floor(money(data.ambassador_term_months)));
+  const retainerTotal = round2(money(data.ambassador_retainer_monthly) * months);
+  let total: number;
+  if (docType === "ambassador") total = retainerTotal + usage + excl;
+  else if (docType === "collab") total = data.collab_money_model === "flat_fee" ? money(data.collab_fee) : 0;
+  else total = money(data.base_fee) + usage + excl;
+  total = round2(total);
+  const ambassadorEnd = docType === "ambassador" && isIsoDate(data.campaign_start) && months > 0 ? termEnd(data.campaign_start, months) : undefined;
+  const leadPct = num(data.collab_split_lead_pct);
   const deliverables = (Array.isArray(data.deliverables) ? data.deliverables : []) as Record<string, unknown>[];
   const end = typeof data.campaign_end === "string" ? data.campaign_end : "";
   const late = end ? deliverables.filter((d) => typeof d.due_date === "string" && d.due_date > end).length : 0;
@@ -98,6 +149,14 @@ export function derive(data: FormData): FormData {
     _governing_law_phrase: govRegion?.lawPhrase,
     _governing_region_name: govRegion?.name,
     _deliverable_count: deliverables.reduce((n, d) => n + (num(d.quantity) ?? 0), 0),
+    _retainer_total: retainerTotal,
+    _term_end: ambassadorEnd,
+    _payee_name: (data.creator_type === "loan_out" ? data.loanout_company_name : data.creator_legal_name) as Value,
+    _collab_split_collab_pct: leadPct === undefined ? undefined : round2(100 - leadPct),
+    _agreement_name: AGREEMENT_NAMES[String(docType)] ?? "Agreement",
+    _counterparty: docType === "collab" ? "Collaborator" : "Brand",
+    _counterparty_name: (docType === "collab" ? data.collaborator_legal_name : data.brand_legal_name) as Value,
+    _invoice_due_date: isIsoDate(data.invoice_date) ? addDays(data.invoice_date, money(data.payment_terms_days)) : undefined,
   };
 }
 
@@ -138,10 +197,17 @@ export function prepare(schema: Schema, raw: FormData): FormData {
   return derive(visibleData(schema, withDefaults(schema, raw)));
 }
 
-export function validate(schema: Schema, rawData: FormData): Issue[] {
+/**
+ * Validates one output. "contract" ignores the invoice section, so a missing
+ * invoice number never blocks a contract; "invoice" checks only invoice fields
+ * and rules (missing deal details show up as blanks in the rendered invoice).
+ */
+export function validate(schema: Schema, rawData: FormData, scope: "contract" | "invoice" = "contract"): Issue[] {
   const data = prepare(schema, rawData);
   const issues: Issue[] = [];
+  const inScope = (s?: string) => (s ?? "contract") === scope;
   for (const s of schema.sections) {
+    if (!inScope(s.scope)) continue;
     if (!sectionVisible(s, data, schema)) continue;
     for (const f of s.fields) {
       if (!fieldVisible(f, data, schema)) continue;
@@ -149,6 +215,7 @@ export function validate(schema: Schema, rawData: FormData): Issue[] {
       if (f.type === "repeater" && Array.isArray(data[f.id])) {
         (data[f.id] as Record<string, unknown>[]).forEach((row, i) => {
           for (const sub of f.item_fields ?? []) {
+            if (!evaluate(sub.show_if, data, schema)) continue;
             issues.push(...validateField(sub, row[sub.id] as Value, `${f.id}[${i}].${sub.id}`, `${f.label} #${i + 1}: `));
           }
         });
@@ -156,6 +223,7 @@ export function validate(schema: Schema, rawData: FormData): Issue[] {
     }
   }
   for (const r of schema.rules) {
+    if (!inScope(r.scope)) continue;
     if (evaluate(r.when, data, schema)) {
       issues.push({ ruleId: r.id, severity: r.severity, message: r.message, fields: r.fields });
     }

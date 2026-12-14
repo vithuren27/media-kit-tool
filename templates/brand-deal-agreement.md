@@ -96,73 +96,21 @@ This Agreement runs from {{#if effective_date}}{{effective_date}}{{else}}{{agree
 
 (e) {{#if post_term_takedown=remove_all}}When the licence ends, the Brand will stop all use and remove the Content from every channel it controls within thirty (30) days.{{else}}When the licence ends, the Brand will stop all new uses. Organic posts the Brand published during the term may stay up, but the Brand will not promote, boost or repost them.{{/if}}
 
-## Paid Usage and Whitelisting
+{{> clauses/paid-usage}}
 
-{{#if has_paid_usage}}Paid amplification{{#if has_whitelisting}} and whitelisting{{/if}} are governed by the Paid Usage and Whitelisting Addendum, which forms part of this Agreement.{{else}}The Brand may not put paid media behind the Content, run it as an advertisement, or run advertisements through the Creator's accounts.{{/if}}
+{{> clauses/exclusivity}}
 
-## Exclusivity
+{{> clauses/disclosure}}
 
-{{#if has_exclusivity}}Exclusivity is governed by the Exclusivity Addendum, which forms part of this Agreement.{{else}}There is no exclusivity. The Creator may work with any other brand, including competitors, but will not feature a direct competitor in the same piece of Content as a Deliverable.{{/if}}
+{{> clauses/confidentiality}}
 
-## Disclosure and Advertising Compliance
+{{> clauses/independent-contractor}}
 
-(a) The Creator will clearly disclose the relationship with the Brand in every post, story frame, video and livestream that features the Brand or its products, using "{{disclosure_label}}"{{#if use_platform_tools}} and the platform's paid-partnership label where one is available{{/if}}. Each post needs its own disclosure. A disclosure only in a profile bio, or hidden among other hashtags, is not enough.
+{{> clauses/taxes}}
 
-(b) The disclosure will be in the same language as the Content and placed so viewers see it without clicking "more". In video, the disclosure will also appear in the video itself (on screen, and spoken if the Content is spoken).
+{{> clauses/warranties}}
 
-(c) {{#if claims_approver=brand}}The Brand will supply in writing every factual or performance claim about its products and is responsible for having proof of those claims. The Creator will not make other factual claims about the products.{{else}}The Creator may share honest opinions and personal experience. The Brand must approve any factual, health, environmental, price or performance claim in advance, and is responsible for having proof of claims it approves.{{/if}}
-
-(d) The Creator's statements will reflect honest opinions and actual use of the product. The Brand will not ask the Creator to say otherwise.
-
-(e) The Brand will keep the disclosure on any repost or ad version of the Content, and will not ask the Creator to remove or hide it.
-
-(f) Each party will follow the advertising laws and guidance that apply to it{{#if us_party}}, including the U.S. Federal Trade Commission's Guides Concerning the Use of Endorsements and Testimonials in Advertising{{/if}}{{#if ca_party}}, including Canada's Competition Act and the Ad Standards Influencer Marketing Disclosure Guidelines{{/if}}, as updated from time to time.
-
-(g) If a regulator, platform or either party finds a disclosure or claim problem, the parties will cooperate to fix it within two (2) business days.
-
-## Confidentiality
-
-(a) Each party will keep confidential the other's non-public business information it learns under this Agreement, including unreleased products, campaign plans and the fees in this Agreement, and use it only to perform this Agreement.
-
-(b) This does not cover information that is public through no fault of the receiving party, that the receiving party already knew or developed independently, or that must be disclosed by law, to a regulator, or to professional advisers, managers or agents bound by confidentiality.
-
-(c) This duty lasts for {{confidentiality_years}} year(s) after this Agreement ends.
-
-(d) Nothing here stops the Creator from making the disclosures required by the Disclosure and Advertising Compliance section.
-
-## Independent Contractor
-
-(a) {{#if is_loan_out}}The Lender and the Creator are{{else}}The Creator is{{/if}} an independent contractor, in business on their own account. Nothing in this Agreement makes the Creator an employee, partner or agent of the Brand.
-
-(b) The Creator controls how, when and where the work is done, within the dates in Schedule A, supplies their own equipment, and may work for others (subject to any Exclusivity Addendum).
-
-(c) The Creator is not entitled to employee benefits from the Brand, and has no authority to bind the Brand.
-
-## Taxes
-
-(a) The Payee is responsible for its own income taxes and statutory contributions.
-
-(b) {{#if sales_tax_on}}The Payee is registered for sales tax{{#if sales_tax_number}} (registration number {{sales_tax_number}}){{/if}} and will add GST/HST{{#if creator_region=QC}} and QST{{/if}} to its invoices at the applicable rate. The Brand will pay those taxes on top of the Total Fee.{{else}}If the Payee is or becomes registered for sales tax, it will add the applicable sales tax to its invoices and the Brand will pay it on top of the Total Fee.{{/if}}
-
-(c) {{#if tax_form_type=ca_none}}No U.S. tax form is required.{{else}}Before the first payment, the Payee will give the Brand a completed {{tax_form_type}} form. The Brand will keep it secure and use it only for tax reporting.{{/if}}
-
-(d) The Brand may withhold tax only where the law requires it, will tell the Payee before withholding, and will give the Payee the receipts or slips needed to claim a credit.
-
-## Representations and Warranties
-
-(a) Each party has the right to enter into this Agreement.
-
-(b) The Creator promises that the Content will be original to the Creator (apart from materials the Brand supplies) and that the Creator has the permissions needed for any music, people, locations or third-party material shown in it. Platform-licensed music used in organic posts may not be licensed for paid use, and the Brand is responsible for clearing music for its own paid uses.
-
-(c) The Brand promises that its products, trademarks and materials, and the claims it supplies or approves, do not infringe anyone's rights or break any law, and that its products are safe when used as directed.
-
-## Indemnity and Limitation of Liability
-
-(a) Each party will defend and compensate the other for third-party claims arising from its own breach of this Agreement, its own materials, or (for the Brand) its products and the claims it supplied or approved.
-
-(b) Neither party is liable for the other's lost profits or indirect losses.
-
-(c) Each party's total liability under this Agreement is limited to the Total Fee, except for payment of fees owed, the indemnities in (a), breach of confidentiality, and wilful misconduct.
+{{> clauses/indemnity}}
 
 ## Cancellation, Termination and Kill Fee
 
@@ -172,33 +120,11 @@ This Agreement runs from {{#if effective_date}}{{effective_date}}{{else}}{{agree
 
 (c) **Effect.** If the Brand cancels or the Agreement ends because of the Brand's breach, the Brand's licence covers only Deliverables that have been paid for in full. If the Agreement ends because of the Creator's uncured breach, the Payee will refund any fees paid for Deliverables not delivered.
 
-## Morals Clause
+{{> clauses/morals}}
 
-{{#if morals_clause=mutual}}Either party may end this Agreement by written notice if the other publicly does or says something that brings it into serious public disrepute, or is charged with a serious offence, in a way that would reasonably harm the ending party's reputation. Fees for work already done remain payable, except where the Creator's conduct is the reason for ending.{{/if}}{{#if morals_clause=brand_only}}The Brand may end this Agreement by written notice if the Creator publicly does or says something that brings the Creator into serious public disrepute, or is charged with a serious offence, in a way that would reasonably harm the Brand's reputation. The Brand will pay for Deliverables already published.{{/if}}{{#if morals_clause=none}}There is no morals clause.{{/if}}
+{{> clauses/governing-law}}
 
-## Governing Law and Disputes
-
-(a) This Agreement is governed by {{_governing_law_phrase}}.
-
-(b) {{> dispute_clause}}
-
-## General
-
-(a) **Notices.** Notices must be in writing and sent by email to the addresses in this Agreement (for the Brand, {{brand_contact_email}}; for the Creator, {{creator_email}}), or to a new address a party gives by notice.
-
-(b) **Entire agreement.** This Agreement, its Schedules, Exhibits and Addenda are the whole agreement about the Campaign and replace earlier discussions. Changes must be in writing and signed (electronic signatures are fine) by both parties.
-
-(c) **Order of precedence.** If documents conflict: Addenda first, then this Agreement, then the Schedules, then the brief.
-
-(d) **Assignment.** Neither party may transfer this Agreement without the other's written consent, except that the Payee may direct payment to a company it controls.
-
-(e) **Force majeure.** Neither party is responsible for delays caused by events beyond its reasonable control. Payment obligations for work already done are not excused.
-
-(f) **Severability.** If any part of this Agreement is unenforceable, the rest stays in effect.
-
-(g) **Counterparts.** This Agreement may be signed in counterparts and electronically.
-
-{{#if quebec_party}}(h) **Language.** {{#if french_first}}The French version of this Agreement was presented first. The parties have expressly chosen to be bound by the English version. Les parties ont expressément choisi d'être liées par la version anglaise.{{else}}The parties confirm that they negotiated the terms of this Agreement and have expressly chosen that it be drawn up in English. Les parties confirment avoir négocié les modalités de la présente entente et ont expressément choisi qu'elle soit rédigée en anglais.{{/if}}{{/if}}
+{{> clauses/general}}
 
 ---pagebreak---
 
@@ -212,19 +138,6 @@ This Agreement runs from {{#if effective_date}}{{effective_date}}{{else}}{{agree
 
 **Payment:** {{payment_structure}}, due {{payment_terms_days}} days after invoice, by {{payment_method|lower}}.
 
-## Schedule B: Usage Licence
-
-| Term | Setting |
-|---|---|
-| Ownership | {{ownership}} |
-| Channels | {{usage_channels}} |
-| Paid amplification | {{paid_amplification}} |
-| Whitelisting | {{#if has_whitelisting}}Yes (see Addendum){{else}}No{{/if}} |
-| Duration | {{usage_duration}}, starting {{usage_start|lower}} |
-| Territory | {{usage_territory}} |
-| Name and likeness in ads | {{name_likeness_in_ads}} |
-| Edits allowed | {{edits_permitted}} |
-| Raw footage | {{raw_footage}} |
-| After the term | {{post_term_takedown}} |
+{{> clauses/schedule-usage}}
 
 {{> signatures}}
