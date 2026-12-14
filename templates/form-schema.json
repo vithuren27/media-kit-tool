@@ -1,0 +1,433 @@
+{
+  "schema_version": "0.1.0",
+  "notice": "Drafting tool, not legal advice. Every template must be reviewed by a lawyer in the governing jurisdiction before sale or signature.",
+  "privacy": "Collected data never leaves the browser. The form never asks for a SIN, SSN, ITIN or bank details; it records only whether a tax form was received.",
+
+  "conditions": {
+    "is_loan_out": { "field": "creator_type", "eq": "loan_out" },
+    "is_minor": { "field": "creator_is_minor", "eq": true },
+    "is_gifting": { "field": "document_type", "eq": "gifting_release" },
+    "is_brand_deal": { "field": "document_type", "eq": "brand_deal" },
+    "is_nda": { "field": "document_type", "eq": "nda" },
+    "is_paid_deal": { "ref": "is_brand_deal" },
+    "has_product": { "any": [{ "ref": "is_gifting" }, { "field": "product_provided", "eq": true }] },
+    "quebec_party": {
+      "any": [
+        { "all": [{ "field": "creator_country", "eq": "CA" }, { "field": "creator_region", "eq": "QC" }] },
+        { "all": [{ "field": "brand_country", "eq": "CA" }, { "field": "brand_region", "eq": "QC" }] },
+        { "all": [{ "field": "governing_country", "eq": "CA" }, { "field": "governing_region", "eq": "QC" }] }
+      ]
+    },
+    "quebec_adhesion": { "all": [{ "ref": "quebec_party" }, { "field": "contract_negotiated", "ne": true }] },
+    "french_first": { "field": "language", "in": ["fr_then_en", "fr"] },
+    "english_included": { "field": "language", "in": ["en", "fr_then_en"] },
+    "has_paid_usage": { "any": [{ "field": "paid_amplification", "eq": true }, { "field": "whitelisting", "eq": true }] },
+    "has_whitelisting": { "field": "whitelisting", "eq": true },
+    "has_exclusivity": { "field": "exclusivity", "eq": true },
+    "perpetual_usage": { "field": "usage_duration", "eq": "perpetual" },
+    "has_brief": { "field": "brief_attached", "eq": true },
+    "has_agency": { "field": "agency_involved", "eq": true },
+    "deposit_structure": { "field": "payment_structure", "eq": "deposit_balance" },
+    "expenses_covered": { "field": "expenses_reimbursed", "eq": true },
+    "us_creator": { "field": "creator_country", "eq": "US" },
+    "ca_creator": { "field": "creator_country", "eq": "CA" },
+    "us_party": { "any": [{ "field": "brand_country", "eq": "US" }, { "field": "creator_country", "eq": "US" }, { "field": "governing_country", "eq": "US" }] },
+    "ca_party": { "any": [{ "field": "brand_country", "eq": "CA" }, { "field": "creator_country", "eq": "CA" }, { "field": "governing_country", "eq": "CA" }] },
+    "ca_brand_us_creator": { "all": [{ "field": "brand_country", "eq": "CA" }, { "field": "creator_country", "eq": "US" }] },
+    "arbitration": { "field": "dispute_method", "in": ["arbitration", "mediation_then_arbitration"] },
+    "mediation_first": { "field": "dispute_method", "in": ["mediation_then_courts", "mediation_then_arbitration"] },
+    "morals_clause_on": { "field": "morals_clause", "ne": "none" },
+    "sales_tax_on": { "field": "sales_tax_registered", "eq": true }
+  },
+
+  "sections": [
+    {
+      "id": "setup",
+      "title": "1. Document setup",
+      "fields": [
+        { "id": "document_type", "label": "Document", "type": "select", "required": true, "default": "brand_deal",
+          "options": [
+            { "value": "brand_deal", "label": "Brand deal agreement (master) with schedules and addenda" },
+            { "value": "gifting_release", "label": "Gifting / barter release (short form)" },
+            { "value": "nda", "label": "Confidentiality agreement (NDA)" }
+          ] },
+        { "id": "agreement_date", "label": "Agreement date", "type": "date", "required": true },
+        { "id": "effective_date", "label": "Effective date (if different)", "type": "date" },
+        { "id": "contract_negotiated", "label": "Were the terms negotiated between the parties (not a take-it-or-leave-it form)?", "type": "boolean",
+          "show_if": { "ref": "quebec_party" },
+          "help": "Quebec only. A non-negotiable contract of adhesion must be presented in French first." },
+        { "id": "language", "label": "Output language", "type": "select", "required": true, "default": "en",
+          "options": [
+            { "value": "en", "label": "English" },
+            { "value": "fr_then_en", "label": "French first, then English (Quebec)" },
+            { "value": "fr", "label": "French only (Quebec)" }
+          ],
+          "help": "French clause text is pending counsel. French output is marked DRAFT until it is supplied." }
+      ]
+    },
+    {
+      "id": "brand",
+      "title": "2. Brand",
+      "fields": [
+        { "id": "brand_legal_name", "label": "Brand legal name", "type": "text", "required": true },
+        { "id": "brand_trade_name", "label": "Brand trade name (if different)", "type": "text" },
+        { "id": "brand_address", "label": "Brand address", "type": "textarea", "required": true },
+        { "id": "brand_country", "label": "Brand country", "type": "select", "required": true, "options_from": "countries" },
+        { "id": "brand_region", "label": "Brand province / state", "type": "select", "required": true, "options_from": "regions:brand_country" },
+        { "id": "brand_contact_name", "label": "Brand contact for approvals", "type": "text", "required": true },
+        { "id": "brand_contact_email", "label": "Brand contact email", "type": "email", "required": true },
+        { "id": "brand_signatory_name", "label": "Brand signatory name", "type": "text", "required": true },
+        { "id": "brand_signatory_title", "label": "Brand signatory title", "type": "text", "required": true },
+        { "id": "agency_involved", "label": "Is an agency contracting on the brand's behalf?", "type": "boolean", "default": false },
+        { "id": "agency_name", "label": "Agency legal name", "type": "text", "required": true, "show_if": { "ref": "has_agency" } }
+      ]
+    },
+    {
+      "id": "creator",
+      "title": "3. Creator",
+      "fields": [
+        { "id": "creator_type", "label": "Creator contracts as", "type": "select", "required": true, "default": "individual",
+          "options": [
+            { "value": "individual", "label": "An individual" },
+            { "value": "loan_out", "label": "A loan-out company (the creator's own corporation or LLC)" }
+          ] },
+        { "id": "creator_legal_name", "label": "Creator legal name (the individual)", "type": "text", "required": true },
+        { "id": "creator_handles", "label": "Handles / channels", "type": "text", "required": true, "placeholder": "@handle (Instagram), @handle (TikTok)" },
+        { "id": "creator_address", "label": "Creator address for notices", "type": "textarea", "required": true },
+        { "id": "creator_country", "label": "Creator country of residence", "type": "select", "required": true, "options_from": "countries" },
+        { "id": "creator_region", "label": "Creator province / state", "type": "select", "required": true, "options_from": "regions:creator_country" },
+        { "id": "creator_email", "label": "Creator email for notices", "type": "email", "required": true },
+        { "id": "loanout_company_name", "label": "Loan-out company legal name", "type": "text", "required": true, "show_if": { "ref": "is_loan_out" } },
+        { "id": "loanout_jurisdiction", "label": "Loan-out company jurisdiction of incorporation", "type": "text", "required": true, "show_if": { "ref": "is_loan_out" } },
+        { "id": "loanout_signatory_title", "label": "Creator's title at the loan-out company", "type": "text", "required": true, "show_if": { "ref": "is_loan_out" }, "placeholder": "President" },
+        { "id": "creator_is_minor", "label": "Is the creator under the age of majority where they live?", "type": "boolean", "default": false,
+          "help": "Age of majority is shown for the selected province/state. Minor terms need legal review." },
+        { "id": "guardian_name", "label": "Parent / guardian full name", "type": "text", "required": true, "show_if": { "ref": "is_minor" } },
+        { "id": "guardian_relationship", "label": "Relationship to creator", "type": "text", "required": true, "show_if": { "ref": "is_minor" } },
+        { "id": "guardian_email", "label": "Guardian email", "type": "email", "required": true, "show_if": { "ref": "is_minor" } },
+        { "id": "guardian_address", "label": "Guardian address (if different)", "type": "textarea", "show_if": { "ref": "is_minor" } },
+        { "id": "minor_trust_pct", "label": "Share of fee set aside in trust for the minor (%)", "type": "number", "min": 0, "max": 100,
+          "show_if": { "ref": "is_minor" }, "help": "Some states (e.g. California, New York, Illinois) set a mandatory minimum. Confirm with counsel." }
+      ]
+    },
+    {
+      "id": "law",
+      "title": "4. Governing law and disputes",
+      "fields": [
+        { "id": "governing_country", "label": "Governing law country", "type": "select", "required": true, "options_from": "countries" },
+        { "id": "governing_region", "label": "Governing law province / state", "type": "select", "required": true, "options_from": "regions:governing_country" },
+        { "id": "dispute_method", "label": "Dispute resolution", "type": "select", "required": true, "default": "mediation_then_courts",
+          "options": [
+            { "value": "courts", "label": "Courts" },
+            { "value": "mediation_then_courts", "label": "Good-faith negotiation and mediation, then courts" },
+            { "value": "arbitration", "label": "Binding arbitration" },
+            { "value": "mediation_then_arbitration", "label": "Mediation, then binding arbitration" }
+          ] },
+        { "id": "venue_city", "label": "Venue city", "type": "text", "required": true },
+        { "id": "small_claims_carveout", "label": "Either party may still use small claims court", "type": "boolean", "default": true, "show_if": { "ref": "arbitration" } }
+      ]
+    },
+    {
+      "id": "campaign",
+      "title": "5. Campaign and deliverables",
+      "show_if": { "not": { "ref": "is_nda" } },
+      "fields": [
+        { "id": "campaign_name", "label": "Campaign name", "type": "text", "required": true },
+        { "id": "products_featured", "label": "Products / services featured", "type": "textarea", "required": true },
+        { "id": "campaign_start", "label": "Campaign start", "type": "date", "required": true },
+        { "id": "campaign_end", "label": "Campaign end", "type": "date", "required": true },
+        { "id": "deliverables", "label": "Deliverables", "type": "repeater", "required": true, "min": 1,
+          "show_if": { "any": [{ "not": { "ref": "is_gifting" } }, { "field": "posting_required", "eq": true }] },
+          "item_fields": [
+            { "id": "platform", "label": "Platform", "type": "select", "required": true,
+              "options": [
+                { "value": "instagram", "label": "Instagram" }, { "value": "tiktok", "label": "TikTok" },
+                { "value": "youtube", "label": "YouTube" }, { "value": "facebook", "label": "Facebook" },
+                { "value": "x", "label": "X" }, { "value": "linkedin", "label": "LinkedIn" },
+                { "value": "pinterest", "label": "Pinterest" }, { "value": "snapchat", "label": "Snapchat" },
+                { "value": "twitch", "label": "Twitch" }, { "value": "blog", "label": "Blog / newsletter" },
+                { "value": "ugc_only", "label": "UGC (delivered to brand, not posted)" }
+              ] },
+            { "id": "format", "label": "Format", "type": "select", "required": true,
+              "options": [
+                { "value": "short_video", "label": "Short video / Reel" }, { "value": "long_video", "label": "Long-form video" },
+                { "value": "integration", "label": "Video integration (segment)" }, { "value": "static_post", "label": "Static / carousel post" },
+                { "value": "story", "label": "Story frames" }, { "value": "live", "label": "Livestream" },
+                { "value": "photo_set", "label": "Photo set" }, { "value": "article", "label": "Article / newsletter" }
+              ] },
+            { "id": "quantity", "label": "Qty", "type": "number", "required": true, "min": 1, "default": 1 },
+            { "id": "due_date", "label": "Go-live / delivery date", "type": "date", "required": true },
+            { "id": "live_days", "label": "Must stay live (days)", "type": "number", "min": 0, "default": 30 },
+            { "id": "notes", "label": "Notes (length, link, tags)", "type": "text" }
+          ] },
+        { "id": "draft_due_days", "label": "Drafts due before go-live (business days)", "type": "number", "required": true, "default": 5, "min": 0, "show_if": { "ref": "is_brand_deal" } },
+        { "id": "brief_attached", "label": "Attach a campaign brief as an exhibit?", "type": "boolean", "default": true },
+        { "id": "brief_objective", "label": "Brief: campaign objective", "type": "textarea", "show_if": { "ref": "has_brief" }, "required": true },
+        { "id": "brief_key_messages", "label": "Brief: key messages", "type": "textarea", "show_if": { "ref": "has_brief" } },
+        { "id": "brief_mandatories", "label": "Brief: mandatories (tags, links, codes)", "type": "textarea", "show_if": { "ref": "has_brief" } },
+        { "id": "brief_dos_donts", "label": "Brief: do's and don'ts", "type": "textarea", "show_if": { "ref": "has_brief" } },
+        { "id": "product_provided", "label": "Brand provides product?", "type": "boolean", "default": false, "show_if": { "ref": "is_brand_deal" } },
+        { "id": "product_description", "label": "Product description", "type": "textarea", "required": true, "show_if": { "ref": "has_product" } },
+        { "id": "product_retail_value", "label": "Approximate retail value of product", "type": "money", "required": true, "show_if": { "ref": "has_product" },
+          "help": "Free products count as payment for disclosure purposes and may be taxable income." },
+        { "id": "product_return_required", "label": "Must product be returned?", "type": "boolean", "default": false, "show_if": { "ref": "has_product" } },
+        { "id": "posting_required", "label": "Is the creator obliged to post?", "type": "boolean", "default": false, "show_if": { "ref": "is_gifting" },
+          "help": "If no, the creator may choose whether to post. If they post, disclosure still applies." }
+      ]
+    },
+    {
+      "id": "fees",
+      "title": "6. Fee and payment",
+      "show_if": { "ref": "is_paid_deal" },
+      "fields": [
+        { "id": "currency", "label": "Currency", "type": "select", "required": true, "default": "CAD",
+          "options": [ { "value": "CAD", "label": "CAD" }, { "value": "USD", "label": "USD" }, { "value": "EUR", "label": "EUR" }, { "value": "GBP", "label": "GBP" } ] },
+        { "id": "base_fee", "label": "Base fee (content creation)", "type": "money", "required": true, "min": 0 },
+        { "id": "usage_fee", "label": "Usage / licensing fee", "type": "money", "min": 0, "help": "Use the pricing calculator to suggest this from your rate card." },
+        { "id": "exclusivity_fee", "label": "Exclusivity fee", "type": "money", "min": 0, "show_if": { "ref": "has_exclusivity" } },
+        { "id": "payment_structure", "label": "Payment structure", "type": "select", "required": true, "default": "deposit_balance",
+          "options": [
+            { "value": "deposit_balance", "label": "Deposit on signing, balance after delivery" },
+            { "value": "on_completion", "label": "100% after delivery" },
+            { "value": "upfront", "label": "100% on signing" }
+          ] },
+        { "id": "deposit_pct", "label": "Deposit (%)", "type": "number", "required": true, "default": 50, "min": 1, "max": 99, "show_if": { "ref": "deposit_structure" } },
+        { "id": "payment_terms_days", "label": "Payment due (days after invoice)", "type": "number", "required": true, "default": 30, "min": 0,
+          "help": "Net-30 is the industry norm. Some state freelance laws default to 30 days when no date is set." },
+        { "id": "invoice_submission_days", "label": "Creator invoices within (days after delivery)", "type": "number", "required": true, "default": 10, "min": 0 },
+        { "id": "payment_method", "label": "Payment method", "type": "select", "required": true, "default": "bank_transfer",
+          "options": [ { "value": "bank_transfer", "label": "Bank transfer / EFT / ACH" }, { "value": "paypal", "label": "PayPal" }, { "value": "cheque", "label": "Cheque" }, { "value": "platform", "label": "Creator marketplace platform" } ] },
+        { "id": "late_interest_pct", "label": "Late payment interest (% per month)", "type": "number", "default": 1.5, "min": 0, "max": 5,
+          "help": "Check against the usury or interest disclosure rules of the governing jurisdiction." },
+        { "id": "expenses_reimbursed", "label": "Brand reimburses pre-approved expenses?", "type": "boolean", "default": false },
+        { "id": "expense_cap", "label": "Expense cap", "type": "money", "show_if": { "ref": "expenses_covered" } }
+      ]
+    },
+    {
+      "id": "usage",
+      "title": "7. Usage rights licence",
+      "show_if": { "not": { "ref": "is_nda" } },
+      "fields": [
+        { "id": "ownership", "show_if": { "not": { "ref": "is_gifting" } }, "label": "Who owns the content?", "type": "select", "required": true, "default": "creator_licence",
+          "options": [
+            { "value": "creator_licence", "label": "Creator owns; brand gets a licence (recommended)" },
+            { "value": "brand_assignment", "label": "Brand owns (assignment / buyout)" }
+          ] },
+        { "id": "usage_channels", "label": "Channels the brand may use the content on", "type": "multiselect", "required": true,
+          "options": [
+            { "value": "repost_organic", "label": "Reposts / shares on brand's organic social" },
+            { "value": "brand_website", "label": "Brand website and e-commerce listings" },
+            { "value": "email", "label": "Email and CRM" },
+            { "value": "paid_social", "label": "Paid social ads" },
+            { "value": "paid_digital", "label": "Other paid digital (display, programmatic, CTV)" },
+            { "value": "retail", "label": "In-store / retail / point-of-sale" },
+            { "value": "ooh", "label": "Out-of-home (billboards, transit)" },
+            { "value": "broadcast", "label": "TV / broadcast" },
+            { "value": "internal", "label": "Internal use only" }
+          ] },
+        { "id": "paid_amplification", "show_if": { "not": { "ref": "is_gifting" } }, "label": "Paid amplification (brand may put ad spend behind the content)?", "type": "boolean", "default": false },
+        { "id": "usage_duration", "label": "Licence term", "type": "select", "required": true, "default": "90d",
+          "options": [
+            { "value": "30d", "label": "30 days" }, { "value": "90d", "label": "90 days" }, { "value": "6m", "label": "6 months" },
+            { "value": "12m", "label": "12 months" }, { "value": "24m", "label": "24 months" }, { "value": "perpetual", "label": "Perpetual" }
+          ] },
+        { "id": "usage_start", "label": "Licence starts", "type": "select", "required": true, "default": "first_post",
+          "options": [ { "value": "first_post", "label": "When the first deliverable goes live" }, { "value": "delivery", "label": "On delivery of final content" }, { "value": "effective_date", "label": "On the effective date" } ] },
+        { "id": "usage_territory", "label": "Territory", "type": "select", "required": true, "default": "worldwide",
+          "options": [ { "value": "worldwide", "label": "Worldwide" }, { "value": "north_america", "label": "Canada and the United States" }, { "value": "canada", "label": "Canada" }, { "value": "us", "label": "United States" } ] },
+        { "id": "name_likeness_in_ads", "show_if": { "not": { "ref": "is_gifting" } }, "label": "May the brand use the creator's name and likeness in advertising?", "type": "boolean", "default": false },
+        { "id": "edits_permitted", "show_if": { "not": { "ref": "is_gifting" } }, "label": "Edits the brand may make", "type": "select", "required": true, "default": "minor",
+          "options": [
+            { "value": "none", "label": "None without approval" },
+            { "value": "minor", "label": "Minor edits (cropping, captions, length cuts) that do not change meaning" },
+            { "value": "full", "label": "Any edits, except ones that misrepresent the creator" }
+          ] },
+        { "id": "raw_footage", "show_if": { "not": { "ref": "is_gifting" } }, "label": "Raw footage delivered?", "type": "boolean", "default": false },
+        { "id": "post_term_takedown", "show_if": { "not": { "ref": "is_gifting" } }, "label": "After the licence ends, the brand must", "type": "select", "required": true, "default": "stop_new",
+          "options": [
+            { "value": "stop_new", "label": "Stop new uses; organic posts already published may stay" },
+            { "value": "remove_all", "label": "Remove all uses within 30 days" }
+          ] }
+      ]
+    },
+    {
+      "id": "whitelisting",
+      "title": "8. Whitelisting (paid ads through the creator's handle)",
+      "show_if": { "ref": "is_paid_deal" },
+      "fields": [
+        { "id": "whitelisting", "label": "Will the brand run ads through the creator's handle?", "type": "boolean", "default": false,
+          "help": "Whitelisting needs platform-level access (e.g. Partnership Ads, Spark Ads) separate from the content licence." },
+        { "id": "whitelisting_platforms", "label": "Whitelisting platforms", "type": "multiselect", "required": true, "show_if": { "ref": "has_whitelisting" },
+          "options": [ { "value": "meta", "label": "Meta (Instagram / Facebook) partnership ads" }, { "value": "tiktok", "label": "TikTok Spark Ads" }, { "value": "youtube", "label": "YouTube partnership ads" }, { "value": "other", "label": "Other" } ] },
+        { "id": "whitelisting_duration_days", "label": "Whitelisting access period (days)", "type": "number", "required": true, "default": 30, "min": 1, "show_if": { "ref": "has_whitelisting" } },
+        { "id": "whitelisting_spend_cap", "label": "Maximum ad spend (optional)", "type": "money", "show_if": { "ref": "has_whitelisting" } },
+        { "id": "whitelisting_new_copy", "label": "May the brand write new ad copy in the creator's voice?", "type": "boolean", "default": false, "show_if": { "ref": "has_whitelisting" } },
+        { "id": "whitelisting_copy_approval", "label": "Creator approval window for new ad copy (business days)", "type": "number", "default": 2, "min": 0,
+          "show_if": { "all": [{ "ref": "has_whitelisting" }, { "field": "whitelisting_new_copy", "eq": true }] } },
+        { "id": "whitelisting_comment_moderation", "label": "Who moderates comments on whitelisted ads?", "type": "select", "default": "brand", "show_if": { "ref": "has_whitelisting" },
+          "options": [ { "value": "brand", "label": "Brand" }, { "value": "creator", "label": "Creator" }, { "value": "shared", "label": "Shared" } ] }
+      ]
+    },
+    {
+      "id": "exclusivity",
+      "title": "9. Exclusivity",
+      "show_if": { "ref": "is_paid_deal" },
+      "fields": [
+        { "id": "exclusivity", "label": "Exclusivity applies?", "type": "boolean", "default": false },
+        { "id": "exclusivity_category", "label": "Restricted category (be narrow)", "type": "text", "required": true, "show_if": { "ref": "has_exclusivity" }, "placeholder": "plant-based protein powders" },
+        { "id": "exclusivity_competitors", "label": "Named competitors (optional)", "type": "textarea", "show_if": { "ref": "has_exclusivity" } },
+        { "id": "exclusivity_pre_days", "label": "Days before first post", "type": "number", "default": 0, "min": 0, "show_if": { "ref": "has_exclusivity" } },
+        { "id": "exclusivity_post_days", "label": "Days after last post", "type": "number", "required": true, "default": 30, "min": 0, "show_if": { "ref": "has_exclusivity" } },
+        { "id": "exclusivity_platforms", "label": "Exclusivity applies to", "type": "select", "default": "deal_platforms", "show_if": { "ref": "has_exclusivity" },
+          "options": [ { "value": "deal_platforms", "label": "Only the platforms in this deal" }, { "value": "all_platforms", "label": "All platforms" } ] }
+      ]
+    },
+    {
+      "id": "approvals",
+      "title": "10. Revisions, approvals and disclosure",
+      "show_if": { "not": { "ref": "is_nda" } },
+      "fields": [
+        { "id": "revision_rounds", "label": "Included revision rounds", "type": "number", "required": true, "default": 2, "min": 0, "show_if": { "ref": "is_brand_deal" } },
+        { "id": "revision_feedback_days", "label": "Brand gives feedback within (business days)", "type": "number", "required": true, "default": 3, "min": 1, "show_if": { "ref": "is_brand_deal" } },
+        { "id": "deemed_approval", "label": "Draft is deemed approved if the brand misses the feedback window?", "type": "boolean", "default": true, "show_if": { "ref": "is_brand_deal" } },
+        { "id": "extra_revision_fee", "label": "Fee per extra revision round", "type": "money", "show_if": { "ref": "is_brand_deal" } },
+        { "id": "claims_approver", "label": "Who supplies and substantiates product claims?", "type": "select", "required": true, "default": "brand",
+          "options": [ { "value": "brand", "label": "Brand supplies all product claims and is responsible for substantiation" }, { "value": "shared", "label": "Creator may make honest opinion statements; brand approves any factual or performance claims" } ] },
+        { "id": "disclosure_label", "label": "Disclosure label", "type": "text", "required": true, "default": "#ad",
+          "help": "Must be in the same language as the content, clear, and on each post (not a bio). Verify current FTC and Ad Standards guidance." },
+        { "id": "use_platform_tools", "label": "Creator also uses platform paid-partnership tools where available", "type": "boolean", "default": true }
+      ]
+    },
+    {
+      "id": "termination",
+      "title": "11. Term, termination and kill fee",
+      "fields": [
+        { "id": "termination_notice_days", "label": "Termination for breach: cure period (days)", "type": "number", "required": true, "default": 10, "min": 0, "show_if": { "not": { "ref": "is_nda" } } },
+        { "id": "kill_fee_pre_pct", "label": "Kill fee if brand cancels before production starts (% of total fee)", "type": "number", "required": true, "min": 0, "max": 100,
+          "show_if": { "ref": "is_brand_deal" }, "help": "No default. Pick a number on purpose." },
+        { "id": "kill_fee_post_pct", "label": "Kill fee if brand cancels after production starts (% of total fee)", "type": "number", "required": true, "min": 0, "max": 100,
+          "show_if": { "ref": "is_brand_deal" }, "help": "No default. Commonly higher than the pre-production fee." },
+        { "id": "morals_clause", "label": "Morals clause", "type": "select", "required": true, "default": "mutual", "show_if": { "not": { "ref": "is_nda" } },
+          "options": [ { "value": "mutual", "label": "Mutual" }, { "value": "brand_only", "label": "Brand may terminate only" }, { "value": "none", "label": "None" } ] },
+        { "id": "confidentiality_years", "label": "Confidentiality lasts (years after the agreement ends)", "type": "number", "required": true, "default": 2, "min": 0 },
+        { "id": "nda_purpose", "label": "Purpose of disclosure", "type": "textarea", "required": true, "show_if": { "ref": "is_nda" }, "placeholder": "Evaluating a possible paid partnership for an unreleased product" },
+        { "id": "nda_mutual", "label": "Mutual NDA?", "type": "boolean", "default": true, "show_if": { "ref": "is_nda" } }
+      ]
+    },
+    {
+      "id": "tax",
+      "title": "12. Tax and contractor status",
+      "show_if": { "not": { "ref": "is_nda" } },
+      "description": "No tax identification numbers are collected. Record only whether the form was received.",
+      "fields": [
+        { "id": "tax_form_type", "label": "Tax form the brand collects", "type": "select", "required": true,
+          "options": [
+            { "value": "w9", "label": "W-9 (US person)" },
+            { "value": "w8ben", "label": "W-8BEN (non-US individual)" },
+            { "value": "w8bene", "label": "W-8BEN-E (non-US entity, e.g. a Canadian loan-out)" },
+            { "value": "ca_none", "label": "None (Canadian creator, Canadian brand: CRA reporting only)" },
+            { "value": "other", "label": "Other" }
+          ] },
+        { "id": "tax_form_received", "label": "Tax form received?", "type": "boolean", "default": false },
+        { "id": "sales_tax_registered", "label": "Creator registered for GST/HST (or QST) / sales tax?", "type": "boolean", "default": false,
+          "show_if": { "ref": "ca_creator" } },
+        { "id": "sales_tax_number", "label": "GST/HST registration number (business number, not a SIN)", "type": "text", "show_if": { "ref": "sales_tax_on" } },
+        { "id": "contractor_questionnaire", "label": "Contractor status questionnaire completed?", "type": "boolean", "default": false }
+      ]
+    }
+  ],
+
+  "rules": [
+    { "id": "dates-order", "severity": "error", "fields": ["campaign_start", "campaign_end"],
+      "when": { "all": [{ "field": "campaign_end", "present": true }, { "field": "campaign_end", "lt_field": "campaign_start" }] },
+      "message": "Campaign end is before campaign start." },
+    { "id": "quebec-french-first", "severity": "error", "fields": ["language", "contract_negotiated"],
+      "when": { "all": [{ "ref": "quebec_adhesion" }, { "field": "language", "eq": "en" }] },
+      "message": "A Quebec contract of adhesion must be presented in French first. Choose 'French first, then English', or confirm the terms were negotiated." },
+    { "id": "french-pending", "severity": "warning", "fields": ["language"],
+      "when": { "ref": "french_first" },
+      "message": "French clause text has not been written yet (counsel to draft). The French output is a DRAFT outline and will be watermarked." },
+    { "id": "whitelisting-needs-paid", "severity": "warning", "fields": ["whitelisting", "paid_amplification"],
+      "when": { "all": [{ "ref": "has_whitelisting" }, { "field": "paid_amplification", "ne": true }] },
+      "message": "Whitelisting is a form of paid amplification. Turn on paid amplification so the licence and the addendum agree." },
+    { "id": "paid-needs-paid-channel", "severity": "warning", "fields": ["usage_channels", "paid_amplification"],
+      "when": { "all": [{ "field": "paid_amplification", "eq": true }, { "not": { "any": [{ "field": "usage_channels", "includes": "paid_social" }, { "field": "usage_channels", "includes": "paid_digital" }] } }] },
+      "message": "Paid amplification is on but no paid channel is selected in the licence." },
+    { "id": "whitelisting-outlasts-licence", "severity": "warning", "fields": ["whitelisting_duration_days", "usage_duration"],
+      "when": { "all": [{ "ref": "has_whitelisting" }, { "field": "whitelisting_duration_days", "gt_field": "_usage_days" }] },
+      "message": "Whitelisting access lasts longer than the usage licence." },
+    { "id": "perpetual-check", "severity": "warning", "fields": ["usage_duration", "usage_fee"],
+      "when": { "all": [{ "ref": "perpetual_usage" }, { "ref": "is_paid_deal" }, { "any": [{ "field": "usage_fee", "empty": true }, { "field": "usage_fee", "eq": 0 }] }] },
+      "message": "Perpetual usage with no usage fee. The benchmark suggests 100-150% of the base rate for perpetual rights." },
+    { "id": "exclusivity-unpaid", "severity": "warning", "fields": ["exclusivity_fee"],
+      "when": { "all": [{ "ref": "has_exclusivity" }, { "any": [{ "field": "exclusivity_fee", "empty": true }, { "field": "exclusivity_fee", "eq": 0 }] }] },
+      "message": "Exclusivity with no exclusivity fee. Exclusivity stops you working with competitors, so it is usually priced." },
+    { "id": "kill-fee-order", "severity": "warning", "fields": ["kill_fee_pre_pct", "kill_fee_post_pct"],
+      "when": { "all": [{ "ref": "is_brand_deal" }, { "field": "kill_fee_post_pct", "lt_field": "kill_fee_pre_pct" }] },
+      "message": "The post-production kill fee is lower than the pre-production kill fee." },
+    { "id": "minor-review", "severity": "warning", "fields": ["creator_is_minor"],
+      "when": { "ref": "is_minor" },
+      "message": "Minor creator: the guardian consent addendum is included. Minor terms need legal review, and some jurisdictions require court approval or trust set-asides." },
+    { "id": "loanout-review", "severity": "info", "fields": ["creator_type"],
+      "when": { "ref": "is_loan_out" },
+      "message": "Loan-out: the creator signs a personal inducement letter. Have counsel review the loan-out terms." },
+    { "id": "tax-form-us", "severity": "warning", "fields": ["tax_form_type"],
+      "when": { "all": [{ "ref": "us_creator" }, { "field": "creator_type", "eq": "individual" }, { "field": "tax_form_type", "present": true }, { "field": "tax_form_type", "ne": "w9" }] },
+      "message": "A US individual creator normally gives a W-9." },
+    { "id": "tax-form-nonus", "severity": "warning", "fields": ["tax_form_type"],
+      "when": { "all": [{ "field": "brand_country", "eq": "US" }, { "field": "creator_country", "ne": "US" }, { "field": "creator_country", "present": true }, { "field": "tax_form_type", "in": ["w9", "ca_none"] }] },
+      "message": "A US brand paying a non-US creator normally collects a W-8BEN (individual) or W-8BEN-E (entity)." },
+    { "id": "tax-form-missing", "severity": "warning", "fields": ["tax_form_received"],
+      "when": { "all": [{ "ref": "is_paid_deal" }, { "field": "tax_form_received", "ne": true }, { "field": "tax_form_type", "ne": "ca_none" }] },
+      "message": "Collect the tax form before the first payment." },
+    { "id": "reg105", "severity": "warning", "fields": ["brand_country", "creator_country"],
+      "when": { "all": [{ "ref": "ca_brand_us_creator" }, { "ref": "is_paid_deal" }] },
+      "message": "Canadian brand paying a US creator for services performed in Canada: 15% Regulation 105 withholding may apply unless CRA grants a waiver. Unverified (blog source); confirm with CRA, including the waiver form name." },
+    { "id": "gst-threshold", "severity": "info", "fields": ["sales_tax_registered"],
+      "when": { "all": [{ "ref": "ca_creator" }, { "field": "sales_tax_registered", "ne": true }, { "field": "_total_fee", "gte": 30000 }] },
+      "message": "This deal alone is $30,000 or more. Above the small-supplier threshold, GST/HST registration is required. Verify with CRA." },
+    { "id": "deliverable-after-campaign", "severity": "warning", "fields": ["deliverables"],
+      "when": { "field": "_late_deliverables", "gt": 0 },
+      "message": "One or more deliverables fall after the campaign end date." },
+    { "id": "freelance-act-written-terms", "severity": "info", "fields": ["payment_terms_days"],
+      "when": { "all": [{ "ref": "us_creator" }, { "field": "creator_region", "in": ["NY", "CA", "IL"] }, { "field": "payment_terms_days", "gt": 30 }] },
+      "message": "The creator's state has a freelance worker protection law. Payment terms over 30 days are allowed if the contract states them, but check the statute." },
+    { "id": "gifting-no-paid", "severity": "error", "fields": ["usage_channels"],
+      "when": { "all": [{ "ref": "is_gifting" }, { "any": [{ "field": "usage_channels", "includes": "paid_social" }, { "field": "usage_channels", "includes": "paid_digital" }, { "field": "usage_channels", "includes": "ooh" }, { "field": "usage_channels", "includes": "broadcast" }] }] },
+      "message": "The gifting release covers organic reposts only. Paid use needs a brand deal with a usage fee." },
+    { "id": "gifting-disclosure", "severity": "info", "fields": ["document_type"],
+      "when": { "ref": "is_gifting" },
+      "message": "Gifted products are 'something of value'. If the creator posts, they must disclose the relationship." }
+  ],
+
+  "pricing_rules": {
+    "notice": "Starting points only, from one vendor benchmark (billo.app). Adjust to your market.",
+    "source": "https://billo.app/blog/ugc-usage-rights/",
+    "addons": [
+      { "id": "paid_amplification", "label": "Paid advertising rights", "pct_min": 20, "pct_max": 50, "pct_default": 30,
+        "applies_if": { "field": "paid_amplification", "eq": true } },
+      { "id": "whitelisting", "label": "Whitelisting", "pct_min": 50, "pct_max": 100, "pct_default": 75,
+        "applies_if": { "ref": "has_whitelisting" } },
+      { "id": "perpetual", "label": "Perpetual rights", "pct_min": 100, "pct_max": 150, "pct_default": 100,
+        "applies_if": { "ref": "perpetual_usage" } },
+      { "id": "name_likeness", "label": "Name and likeness in ads", "pct_min": 0, "pct_max": 0, "pct_default": 0,
+        "applies_if": { "field": "name_likeness_in_ads", "eq": true }, "note": "No benchmark. Set your own." }
+    ],
+    "duration_multipliers": {
+      "note": "Creator-defined. 1.0 means no change. These scale the paid add-ons only.",
+      "30d": 0.75, "90d": 1.0, "6m": 1.25, "12m": 1.5, "24m": 2.0, "perpetual": 1.0
+    },
+    "rush_pct_default": 0
+  },
+
+  "documents": [
+    { "id": "brand_deal_agreement", "title": "Brand Deal Agreement", "template": "brand-deal-agreement.md", "show_if": { "ref": "is_brand_deal" } },
+    { "id": "gifting_release", "title": "Gifting and Content Release", "template": "addenda/gifting-release.md", "show_if": { "ref": "is_gifting" } },
+    { "id": "nda", "title": "Confidentiality Agreement", "template": "addenda/nda.md", "show_if": { "ref": "is_nda" } },
+    { "id": "campaign_brief", "title": "Exhibit 1: Campaign Brief", "template": "addenda/campaign-brief.md", "show_if": { "all": [{ "ref": "has_brief" }, { "not": { "ref": "is_nda" } }] } },
+    { "id": "whitelisting_addendum", "title": "Addendum: Paid Usage and Whitelisting", "template": "addenda/whitelisting.md", "show_if": { "all": [{ "ref": "is_brand_deal" }, { "ref": "has_paid_usage" }] } },
+    { "id": "exclusivity_addendum", "title": "Addendum: Exclusivity", "template": "addenda/exclusivity.md", "show_if": { "all": [{ "ref": "is_brand_deal" }, { "ref": "has_exclusivity" }] } },
+    { "id": "minor_guardian", "title": "Addendum: Parent or Guardian Consent", "template": "addenda/minor-guardian.md", "show_if": { "all": [{ "ref": "is_minor" }, { "not": { "ref": "is_nda" } }] } },
+    { "id": "loan_out", "title": "Addendum: Loan-Out Inducement", "template": "addenda/loan-out.md", "show_if": { "all": [{ "ref": "is_loan_out" }, { "not": { "ref": "is_nda" } }] } }
+  ]
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Creator Contract Builder</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>Creator Contract Builder</h1>
+        <p class="sub">Brand deal contracts and a private rate card. Everything stays in this browser: no account, no upload, no server.</p>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="builder" aria-selected="true">Contract builder</button>
+        <button role="tab" data-tab="ratecard" aria-selected="false">Private rate card</button>
+      </nav>
+    </header>
+    <div class="disclaimer" role="note">
+      <strong>Drafting tool, not legal advice.</strong> Templates are v0.1 and have not been reviewed by a lawyer. Have a lawyer in the governing jurisdiction review any contract before you sign it.
+    </div>
+
+    <main id="builder" class="tabpanel">
+      <form id="form" class="form" novalidate autocomplete="off"></form>
+      <aside class="side">
+        <div class="actions">
+          <button type="button" id="download" class="primary">Download PDF</button>
+          <button type="button" id="save">Save answers</button>
+          <label class="filebtn">Load answers<input type="file" id="load" accept="application/json" /></label>
+          <button type="button" id="clear" class="danger">Clear all</button>
+        </div>
+        <section class="panel" id="status"></section>
+        <section class="panel" id="quote"></section>
+        <section class="panel" id="notes"></section>
+        <section class="panel preview-wrap">
+          <h2>Preview</h2>
+          <div id="preview" class="preview"></div>
+        </section>
+      </aside>
+    </main>
+
+    <main id="ratecard" class="tabpanel" hidden></main>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
