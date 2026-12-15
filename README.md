@@ -1,4 +1,4 @@
-# ai-media-kit: Creator Contract Builder
+# AI-Media-Kit: Creator Contract Builder
 
 A jurisdiction-aware contract builder and private rate card for creators doing brand deals. You fill in a web form and the app renders a finished PDF **in the browser**. Creator data never leaves the device: there is no account and no upload. The only server code is a small licence function that runs after a purchase, and it never sees deal data.
 
