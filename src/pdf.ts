@@ -211,8 +211,8 @@ export interface PdfMeta {
 export async function renderPdf(assembly: Pick<Assembly, "docs" | "draftReasons">, meta: PdfMeta): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(sanitize(meta.title));
-  pdf.setCreator("ai-media-kit contract builder");
-  pdf.setProducer("ai-media-kit (rendered in browser)");
+  pdf.setCreator("media-kit-tool contract builder");
+  pdf.setProducer("media-kit-tool (rendered in browser)");
   const fonts = { regular: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) };
   const w = new Writer(pdf, fonts, "");
 

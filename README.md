@@ -110,7 +110,7 @@ Create `templates/fr/<document-id>.fr.md` using the same placeholders as the Eng
 
 | Question | Decision |
 |---|---|
-| Repo | `vithuren27/ai-media-kit` |
+| Repo | `vithuren27/media-kit-tool` |
 | PDF approach | Web form that renders the PDF in the browser (not an AcroForm template) |
 | US state clauses | Built in parallel with Canada, not deferred. Governing law is selectable for every state. State notes exist for CA, IL, MN and NY so far. |
 | Pricing benchmarks | One vendor source (billo.app). Configurable starting points only. |
